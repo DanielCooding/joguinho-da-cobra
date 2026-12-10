@@ -1,0 +1,12 @@
+{
+  "name": "slither-clone",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Clone completo do slither.io no navegador (PC + mobile): movimento suave, bots, skins, minimapa",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.23.2"
+  }
+}
