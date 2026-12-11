@@ -623,8 +623,13 @@ if (require.main === module) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ ok: true, rooms: rooms.size, players: total }));
     } else if (urlPath === '/' || urlPath === '/index.html') {
+      const stream = fs.createReadStream(INDEX);
+      stream.on('error', () => {
+        if (!res.headersSent) { res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('erro ao ler o arquivo'); }
+        else res.destroy();
+      });
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      fs.createReadStream(INDEX).pipe(res);
+      stream.pipe(res);
     } else if (urlPath.startsWith('/assets/')) {
       const assetsDir = path.join(__dirname, 'assets');
       let rel;
@@ -635,7 +640,9 @@ if (require.main === module) {
       fs.stat(file, (err, st) => {
         if (err || !st.isFile()) { res.writeHead(404); res.end('not found'); return; }
         res.writeHead(200, { 'Content-Type': mime, 'Cache-Control': 'public, max-age=3600' });
-        fs.createReadStream(file).pipe(res);
+        const stream = fs.createReadStream(file);
+        stream.on('error', () => res.destroy());
+        stream.pipe(res);
       });
     } else {
       res.writeHead(404);
